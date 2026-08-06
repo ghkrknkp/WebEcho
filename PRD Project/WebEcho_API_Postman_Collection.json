@@ -1,0 +1,376 @@
+{
+	"info": {
+		"_postman_id": "8b52f6bb-74f4-4a7b-a316-52ceea10f7a7",
+		"name": "WebEcho API Portal",
+		"description": "Comprehensive Postman collection for the WebEcho web hosting and cloud billing infrastructure APIs.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication & Accounts",
+			"item": [
+				{
+					"name": "Customer Registration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access) {",
+									"    pm.globals.set(\"webecho_access_token\", jsonData.access);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"newclient@devcorp.com\",\n  \"password\": \"securepassword123\",\n  \"name\": \"Jane Doe\",\n  \"company\": \"DevCorp Solutions\",\n  \"gstin\": \"36AAAAC1234A1Z1\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/client/register/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"client",
+								"register",
+								""
+							]
+						},
+						"description": "Creates a new client account profile on the platform and returns JWT access & refresh tokens."
+					},
+					"response": []
+				},
+				{
+					"name": "Customer Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access) {",
+									"    pm.globals.set(\"webecho_access_token\", jsonData.access);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"client@devcorp.com\",\n  \"password\": \"clientpass123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/client/login/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"client",
+								"login",
+								""
+							]
+						},
+						"description": "Validates user credentials and stores the returned JWT access token into the global variables."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Infrastructure Services",
+			"item": [
+				{
+					"name": "Client Dashboard Stats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{webecho_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/client/dashboard/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"client",
+								"dashboard",
+								""
+							]
+						},
+						"description": "Fetches count statistics for the client control panel (active domains, open tickets, invoices)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Active Services",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{webecho_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/client/services/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"client",
+								"services",
+								""
+							]
+						},
+						"description": "Retrieves the database list of active domains and hosting plans provisioned for the current user session."
+					},
+					"response": []
+				},
+				{
+					"name": "Domain Lookup Registry",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/domains/search/?domain=webecho.com",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"domains",
+								"search",
+								""
+							],
+							"query": [
+								{
+									"key": "domain",
+									"value": "webecho.com"
+								}
+							]
+						},
+						"description": "Queries DNS and TLD registers to check if a specific domain is available or registered."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Billing & Payments",
+			"item": [
+				{
+					"name": "Create Razorpay Order Intent",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{webecho_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 899.00\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/payment/razorpay/create-order/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"payment",
+								"razorpay",
+								"create-order",
+								""
+							]
+						},
+						"description": "Initiates payment request intent in the system database for Razorpay checkout integration."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Payment Signature & Auto-Provision",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{webecho_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"order_id\": \"order_654129\",\n  \"payment_id\": \"pay_987102\",\n  \"signature\": \"sig_cb10f9ad282a\",\n  \"items\": [\n    {\n      \"type\": \"vps\",\n      \"name\": \"VPS 2 (Enhanced) (monthly)\",\n      \"price\": 899.00,\n      \"details\": \"2 Cores CPU, 4GB RAM, 80GB NVMe (monthly)\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/payment/razorpay/verify/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"payment",
+								"razorpay",
+								"verify",
+								""
+							]
+						},
+						"description": "Verifies signature authenticity and auto-provisions active server parameters (IP, SSH passwords) with exact 1-month or 1-year expiry thresholds based on billing metadata."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Public Feeds",
+			"item": [
+				{
+					"name": "Blogs & Solution KB Articles",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/blog_kb/sync/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"blog_kb",
+								"sync",
+								""
+							]
+						},
+						"description": "Fetches all public news blogs and system troubleshooting articles from database."
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Contact Support Message",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Sandeep Varma\",\n  \"email\": \"sandeep@example.com\",\n  \"subject\": \"VPS CPU optimization\",\n  \"message\": \"Need assistance configuring LiteSpeed caching clusters.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/whmcs/contact/messages/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"whmcs",
+								"contact",
+								"messages",
+								""
+							]
+						},
+						"description": "Saves contact form message payload into backend database."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		}
+	]
+}
